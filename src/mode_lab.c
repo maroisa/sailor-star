@@ -4,9 +4,9 @@
 #include <string.h>
 
 void mode_lab_recompute(LabModeState *m) {
-    search_init(&m->st, &m->map, ALG_ASTAR, m->diag, m->weight, BUG_NONE);
+    search_init(&m->st, &m->map, ALG_ASTAR, m->diag, m->weight);
     search_run_all(&m->st);
-    search_init(&m->optimal, &m->map, ALG_ASTAR, m->diag, 1.0f, BUG_NONE);
+    search_init(&m->optimal, &m->map, ALG_ASTAR, m->diag, 1.0f);
     search_run_all(&m->optimal);
     m->ship_prog = 0.0f;
 }
@@ -39,7 +39,7 @@ void mode_lab_update_draw(LabModeState *m, const UIFonts *fonts,
 
     GridRenderOpts ro = {
         .show_ghf = true, .show_coords = false, .highlight_best = false,
-        .interactive_open = false, .ship_progress = m->ship_prog, .show_ship = true, .show_teleport_arc = false
+        .interactive_open = false, .ship_progress = m->ship_prog, .show_ship = true
     };
     GridPos hov = {-1, -1};
     Rectangle gbounds = { map_card.x + 16, map_card.y + 48, map_card.width - 32, map_card.height - 64 };

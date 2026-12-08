@@ -3,15 +3,13 @@
 #include "mode_manual.h"
 #include "mode_race.h"
 #include "mode_lab.h"
-#include "mode_bugs.h"
 #include <math.h>
 #include <string.h>
 
 typedef enum {
     SCREEN_MANUAL = 0,
     SCREEN_RACE   = 1,
-    SCREEN_LAB    = 2,
-    SCREEN_BUGS   = 3
+    SCREEN_LAB    = 2
 } AppScreen;
 
 typedef struct {
@@ -21,7 +19,6 @@ typedef struct {
     ManualModeState manual;
     RaceModeState   race;
     LabModeState    lab;
-    BugModeState    bugs;
 } App;
 
 static void draw_header(App *app, int w) {
@@ -33,14 +30,14 @@ static void draw_header(App *app, int w) {
     ui_text(app->fonts.bold, "SAILOR STAR", 106, 11, 27.0f, COL_GOLD);
     ui_text(app->fonts.regular, "Lab Interaktif Algoritma A* (Pathfinding 2D)", 106, 42, 15.5f, COL_MUTED);
 
-    const char *tabs[4] = {
-        "Manual CPU", "Triple Race", "Terrain Lab", "Bug Clinic"
+    const char *tabs[3] = {
+        "Manual CPU", "Triple Race", "Terrain Lab"
     };
-    Color tab_cols[4] = { COL_GOLD, COL_EMERALD, COL_SKY, (Color){244, 114, 182, 255} };
+    Color tab_cols[3] = { COL_GOLD, COL_EMERALD, COL_SKY };
     float tw = 178.0f;
     float tgap = 10.0f;
-    float start_x = (float)w - (4.0f * tw + 3.0f * tgap) - 20.0f;
-    for (int i = 0; i < 4; i++) {
+    float start_x = (float)w - (3.0f * tw + 2.0f * tgap) - 20.0f;
+    for (int i = 0; i < 3; i++) {
         Rectangle r = { start_x + i * (tw + tgap), 15.0f, tw, 42.0f };
         if (ui_button(app->fonts.bold, r, tabs[i], app->screen == (AppScreen)i, tab_cols[i])) {
             app->screen = (AppScreen)i;
@@ -50,7 +47,6 @@ static void draw_header(App *app, int w) {
     if (IsKeyPressed(KEY_ONE))   app->screen = SCREEN_MANUAL;
     if (IsKeyPressed(KEY_TWO))   app->screen = SCREEN_RACE;
     if (IsKeyPressed(KEY_THREE)) app->screen = SCREEN_LAB;
-    if (IsKeyPressed(KEY_FOUR))  app->screen = SCREEN_BUGS;
 }
 
 int main(void) {
@@ -67,7 +63,6 @@ int main(void) {
     mode_manual_init(&app.manual);
     mode_race_init(&app.race);
     mode_lab_init(&app.lab);
-    mode_bugs_init(&app.bugs);
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
@@ -90,9 +85,6 @@ int main(void) {
                 break;
             case SCREEN_LAB:
                 mode_lab_update_draw(&app.lab, &app.fonts, w, h, app.time, dt);
-                break;
-            case SCREEN_BUGS:
-                mode_bugs_update_draw(&app.bugs, &app.fonts, w, h, app.time, dt);
                 break;
         }
         EndDrawing();

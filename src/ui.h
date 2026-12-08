@@ -71,7 +71,6 @@ typedef struct {
     bool interactive_open;
     float ship_progress;
     bool show_ship;
-    bool show_teleport_arc;
 } GridRenderOpts;
 
 bool ui_draw_grid(const UIFonts *fonts, const SearchState *st, Rectangle bounds,

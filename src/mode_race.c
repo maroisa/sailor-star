@@ -3,9 +3,9 @@
 #include <string.h>
 
 void mode_race_reset(RaceModeState *m) {
-    search_init(&m->astar,  &m->map, ALG_ASTAR,    false, 1.0f, BUG_NONE);
-    search_init(&m->dijk,   &m->map, ALG_DIJKSTRA, false, 1.0f, BUG_NONE);
-    search_init(&m->greedy, &m->map, ALG_GREEDY,   false, 1.0f, BUG_NONE);
+    search_init(&m->astar,  &m->map, ALG_ASTAR,    false, 1.0f);
+    search_init(&m->dijk,   &m->map, ALG_DIJKSTRA, false, 1.0f);
+    search_init(&m->greedy, &m->map, ALG_GREEDY,   false, 1.0f);
     m->playing = false;
     m->accum = 0.0f;
     m->ship_a = m->ship_d = m->ship_g = 0.0f;
@@ -110,7 +110,7 @@ void mode_race_update_draw(RaceModeState *m, const UIFonts *fonts,
         Rectangle gbounds = { card.x + 14, card.y + 54, card.width - 28, card.height - 170 };
         GridRenderOpts ro = {
             .show_ghf = true, .show_coords = false, .highlight_best = false,
-            .interactive_open = false, .ship_progress = progs[i], .show_ship = true, .show_teleport_arc = false
+            .interactive_open = false, .ship_progress = progs[i], .show_ship = true
         };
         GridPos hov = {-1, -1};
         if (ui_draw_grid(fonts, sts[i], gbounds, t, &ro, &hov)) {

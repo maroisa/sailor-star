@@ -396,8 +396,7 @@ bool ui_draw_grid(const UIFonts *fonts, const SearchState *st, Rectangle bounds,
     }
 
     if (st->found && st->path_len >= 2) {
-        bool is_wrap_bug = (opts && opts->show_teleport_arc);
-        Color line_col = is_wrap_bug ? COL_RED : COL_GOLD;
+        Color line_col = COL_GOLD;
 
         for (int i = 0; i < st->path_len - 1; i++) {
             Vector2 p1 = { ox + st->path[i].c * (cs + gap) + cs * 0.5f,

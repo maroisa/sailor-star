@@ -4,7 +4,7 @@
 
 void mode_manual_reset(ManualModeState *m) {
     GridMap gm = (m->map_idx == 0) ? map_lkpd_4x4() : map_bahan_5x6();
-    search_init(&m->st, &gm, ALG_ASTAR, false, 1.0f, BUG_NONE);
+    search_init(&m->st, &gm, ALG_ASTAR, false, 1.0f);
     m->correct = 0;
     m->attempts = 0;
     m->streak = 0;
@@ -96,8 +96,7 @@ void mode_manual_update_draw(ManualModeState *m, const UIFonts *fonts,
         .hint_cell = best_open,
         .interactive_open = !m->st.finished,
         .ship_progress = m->ship_prog,
-        .show_ship = true,
-        .show_teleport_arc = false
+        .show_ship = true
     };
 
     GridPos hov = {-1, -1};

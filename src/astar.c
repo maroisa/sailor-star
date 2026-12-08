@@ -3,7 +3,6 @@
 #include <string.h>
 
 #define INF_COST 1e9f
-#define BUG_LOOP_CAP 120
 
 static inline bool pos_eq(GridPos a, GridPos b) {
     return a.r == b.r && a.c == b.c;
@@ -71,20 +70,18 @@ static HeapNode heap_pop(SearchState *st) {
 }
 
 static float calc_f_value(const SearchState *st, float g, float h) {
-    if (st->bug_type == BUG_GREEDY_F) return h;
     if (st->mode == ALG_DIJKSTRA) return g;
     if (st->mode == ALG_GREEDY) return h;
     return g + st->h_weight * h;
 }
 
 void search_init(SearchState *st, const GridMap *map, AlgMode mode,
-                 bool allow_diag, float h_weight, BugType bug_type) {
+                 bool allow_diag, float h_weight) {
     memset(st, 0, sizeof(*st));
     st->map = *map;
     st->mode = mode;
     st->allow_diag = allow_diag;
     st->h_weight = (h_weight < 0.0f) ? 0.0f : h_weight;
-    st->bug_type = bug_type;
 
     for (int r = 0; r < MAX_ROWS; r++) {
         for (int c = 0; c < MAX_COLS; c++) {
@@ -119,20 +116,15 @@ static void reconstruct_path(SearchState *st) {
         cur = st->came_from[cur.r][cur.c];
     }
     st->path_len = len;
-    // Reverse unless simulating BUG_NO_REVERSE!
-    if (st->bug_type != BUG_NO_REVERSE) {
-        for (int i = 0; i < len / 2; i++) {
-            GridPos tmp = st->path[i];
-            st->path[i] = st->path[len - 1 - i];
-            st->path[len - 1 - i] = tmp;
-        }
+    for (int i = 0; i < len / 2; i++) {
+        GridPos tmp = st->path[i];
+        st->path[i] = st->path[len - 1 - i];
+        st->path[len - 1 - i] = tmp;
     }
 }
 
 static void expand_specific(SearchState *st, GridPos curr) {
-    if (st->bug_type != BUG_NO_CLOSED) {
-        st->in_closed[curr.r][curr.c] = true;
-    }
+    st->in_closed[curr.r][curr.c] = true;
     st->in_open[curr.r][curr.c] = false;
     st->expanded_count++;
     st->last_popped = curr;
@@ -155,14 +147,6 @@ static void expand_specific(SearchState *st, GridPos curr) {
         return;
     }
 
-    // Safety cap for BUG_NO_CLOSED infinite loop demo
-    if (st->bug_type == BUG_NO_CLOSED && st->expanded_count >= BUG_LOOP_CAP) {
-        st->finished = true;
-        st->found = false;
-        st->infinite_loop_hit = true;
-        return;
-    }
-
     // 4-dir or 8-dir offsets (Up, Down, Left, Right, then diagonals)
     static const int dr[8] = { -1, 1,  0, 0, -1, -1,  1, 1 };
     static const int dc[8] = {  0, 0, -1, 1, -1,  1, -1, 1 };
@@ -174,15 +158,7 @@ static void expand_specific(SearchState *st, GridPos curr) {
         int nc = curr.c + dc[d];
         bool is_diag = (d >= 4);
 
-        if (st->bug_type == BUG_NEG_WRAP) {
-            // Simulate Python missing 0 <= nr / 0 <= nc check: -1 wraps to rows-1 / cols-1!
-            if (nr >= st->map.rows || nc >= st->map.cols) continue;
-            if (nr < 0) nr = st->map.rows + nr;
-            if (nc < 0) nc = st->map.cols + nc;
-        } else {
-            if (nr < 0 || nr >= st->map.rows || nc < 0 || nc >= st->map.cols) continue;
-        }
-
+        if (nr < 0 || nr >= st->map.rows || nc < 0 || nc >= st->map.cols) continue;
         if (st->map.tiles[nr][nc] == TILE_REEF) continue;
         // Prevent corner cutting on diagonals
         if (is_diag) {
@@ -191,15 +167,11 @@ static void expand_specific(SearchState *st, GridPos curr) {
                 continue;
             }
         }
-        if (st->bug_type != BUG_NO_CLOSED && st->in_closed[nr][nc]) continue;
+        if (st->in_closed[nr][nc]) continue;
 
         float step_c = astar_tile_cost(st->map.tiles[nr][nc], is_diag);
         float tg = g + step_c;
-        bool improve = (st->bug_type == BUG_NO_CLOSED)
-                       ? (tg <= st->g_score[nr][nc] + 2.0f)
-                       : (tg + 1e-5f < st->g_score[nr][nc]);
-
-        if (improve) {
+        if (tg + 1e-5f < st->g_score[nr][nc]) {
             st->came_from[nr][nc] = curr;
             st->has_parent[nr][nc] = true;
             st->g_score[nr][nc] = tg;
@@ -225,7 +197,7 @@ bool search_step(SearchState *st) {
 
     while (st->heap_size > 0) {
         HeapNode top = heap_pop(st);
-        if (st->bug_type != BUG_NO_CLOSED && st->in_closed[top.r][top.c]) {
+        if (st->in_closed[top.r][top.c]) {
             continue;
         }
         expand_specific(st, (GridPos){ top.r, top.c });
@@ -376,30 +348,4 @@ GridMap map_terrain_8x10(void) {
         ".........."
     };
     return make_map_from_rows(8, 10, rows, (GridPos){3, 0}, (GridPos){3, 9});
-}
-
-GridMap map_bug_case(int case_idx) {
-    if (case_idx == 0) {
-        // BUG_NEG_WRAP: Start at top row (0, 2), Goal at bottom row (5, 2) separated by a solid reef wall!
-        // With bug -1 wrap-around, ship teleports straight from (0,2) -> (5,2) in 1 step!
-        static const char *rows[6] = {
-            "......",
-            "......",
-            "######",
-            "......",
-            "......",
-            "......"
-        };
-        return make_map_from_rows(6, 6, rows, (GridPos){0, 2}, (GridPos){5, 2});
-    }
-    if (case_idx == 1) {
-        // BUG_NO_CLOSED: Blocked bay -> infinite loop without closed_set!
-        return map_scenario_6x6(4);
-    }
-    if (case_idx == 2) {
-        // BUG_NO_REVERSE: Clean C-Wall map -> ship sails backwards from Goal to Start!
-        return map_bahan_5x6();
-    }
-    // BUG_GREEDY_F: Jebakan Greedy -> takes 14 steps instead of 10!
-    return map_scenario_6x6(2);
 }

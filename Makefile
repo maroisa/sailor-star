@@ -9,7 +9,6 @@ SRCS    := src/main.c \
            src/mode_manual.c \
            src/mode_race.c \
            src/mode_lab.c \
-           src/mode_bugs.c \
            src/wayland_compat.c
 OBJS    := $(SRCS:.c=.o)
 DEPS    := $(OBJS:.o=.d)

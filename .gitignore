@@ -36,6 +36,10 @@
 *.x86_64
 *.hex
 
+main
+sailor-star
+sailor_star
+
 # Debug files
 *.dSYM/
 *.su

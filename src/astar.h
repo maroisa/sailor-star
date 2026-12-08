@@ -23,15 +23,6 @@ typedef enum {
     ALG_GREEDY = 2    // f = h
 } AlgMode;
 
-// Bug Clinic simulation flags
-typedef enum {
-    BUG_NONE = 0,
-    BUG_NEG_WRAP = 1,   // Lupa 0 <= nr/nc -> wrap-around indeks -1
-    BUG_NO_CLOSED = 2,  // Lupa closed_set -> infinite loop di peta buntu
-    BUG_NO_REVERSE = 3, // Lupa path.reverse() -> kapal jalan mundur G -> S
-    BUG_GREEDY_F = 4    // Lupa + g (f = h) -> jalur suboptimal 14 vs 10
-} BugType;
-
 typedef struct {
     int r;
     int c;
@@ -67,7 +58,6 @@ typedef struct {
     AlgMode mode;
     bool allow_diag;
     float h_weight;      // default 1.0f (admissible)
-    BugType bug_type;
 
     // Heap (Open Set)
     HeapNode heap[MAX_HEAP];
@@ -85,7 +75,6 @@ typedef struct {
     // Execution status & telemetry
     bool finished;
     bool found;
-    bool infinite_loop_hit;
     int expanded_count;
     float final_cost;
     GridPos last_popped;
@@ -106,12 +95,12 @@ float astar_tile_cost(int tile, bool is_diag);
 
 // Lifecycle
 void search_init(SearchState *st, const GridMap *map, AlgMode mode,
-                 bool allow_diag, float h_weight, BugType bug_type);
+                 bool allow_diag, float h_weight);
 
 // Execute exactly ONE node expansion step. Returns true if still running.
 bool search_step(SearchState *st);
 
-// Execute until finished (with safety cap for BUG_NO_CLOSED).
+// Execute until finished.
 void search_run_all(SearchState *st);
 
 // Manual Mode ("Be The A* CPU") helpers:
@@ -129,6 +118,5 @@ GridMap map_bahan_5x6(void);
 GridMap map_scenario_6x6(int index); // 0..4
 const char *map_scenario_name(int index);
 GridMap map_terrain_8x10(void);
-GridMap map_bug_case(int case_idx);  // 0..3
 
 #endif // SAILOR_ASTAR_H
