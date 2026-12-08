@@ -1,6 +1,7 @@
-# Sailor Star — Interactive A* Pathfinding Lab (C + Raylib)
+# Sailor Star
+Interactive A* Pathfinding Lab
 
-Media pembelajaran interaktif berbasis bahasa **C** dan **Raylib** untuk mendampingi **Modul Ajar Algoritma A\* (*A-Star Pathfinding*) — Proyek PathQuest**.
+Media pembelajaran interaktif berbasis bahasa **C** dan **Raylib** untuk mendampingi **Modul Ajar Algoritma A\* (*A-Star Pathfinding*)**.
 
 ## 4 Mode Interaktif
 1. **Manual CPU (`1`)**: Pemain berperan sebagai antrean prioritas A\* dengan mengklik kandidat *Open Set* bernilai `f(n) = g(n) + h(n)` terkecil pada Peta LKPD 4×4 maupun Peta Bahan Bacaan 5×6, lengkap dengan *Live Trace Table* dan *blameless hint*.
@@ -8,11 +9,12 @@ Media pembelajaran interaktif berbasis bahasa **C** dan **Raylib** untuk mendamp
 3. **Terrain & Admissibility Lab (`3`)**: Eksperimen Jalur C Pengayaan pada peta 8×10 dengan **Arus Badai (`~3`)**, sakelar **4-Arah (Manhattan)** vs **8-Arah (Euclidean)**, dan *slider* bobot heuristik `w` (`0.0 – 4.0`) untuk menguji langsung syarat *admissible*.
 4. **Bug Clinic Detective (`4`)**: Simulasi visual dan perbaikan interaktif 4 *bug* khas A\* Python (*Negative-Index Wrap `-1`*, *Infinite Loop tanpa `closed_set`*, *Jalan Mundur lupa `.reverse()`*, dan *Jebakan Greedy `f = h`*).
 
-## Cara Build & Menjalankan (Gentoo Linux)
+## Setup
 ```bash
-cd /home/rin/sailor-star
-make        # Kompilasi ./sailor_star dengan pkg-config raylib
-make test   # Jalankan unit test engine A* (verifikasi seluruh angka LKPD)
+git clone https://github.com/maroisa/sailor-star.git
+cd sailor-star
+make
+make test
 ./sailor_star
 ```
 

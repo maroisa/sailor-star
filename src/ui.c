@@ -125,8 +125,8 @@ void ui_draw_ocean_bg(int w, int h, float t) {
 }
 
 void ui_draw_card(Rectangle r, Color fill, Color border) {
-    DrawRectangleRounded(r, 0.07f, 8, fill);
-    DrawRectangleRoundedLinesEx(r, 0.07f, 8, 1.5f, border);
+    DrawRectangleRec(r, fill);
+    DrawRectangleLinesEx(r, 1.5f, border);
 }
 
 bool ui_button(Font font, Rectangle r, const char *label, bool active, Color accent) {
@@ -139,8 +139,8 @@ bool ui_button(Font font, Rectangle r, const char *label, bool active, Color acc
     Color tc = active ? (Color){12, 14, 18, 255} : COL_TEXT;
     if (active && (accent.r + accent.g + accent.b < 390)) tc = WHITE;
 
-    DrawRectangleRounded(r, 0.20f, 8, bg);
-    DrawRectangleRoundedLinesEx(r, 0.20f, 8, active ? 2.0f : 1.5f, bd);
+    DrawRectangleRec(r, bg);
+    DrawRectangleLinesEx(r, active ? 2.0f : 1.5f, bd);
     ui_text_centered_fit(font, label, r, 18.0f, tc);
     return clicked;
 }
@@ -151,15 +151,15 @@ bool ui_slider(Font font, Rectangle r, const char *label, float *val, float min_
     ui_text(font, buf, r.x, r.y, 17.0f, COL_TEXT);
 
     Rectangle track = { r.x, r.y + 25.0f, r.width, 9.0f };
-    DrawRectangleRounded(track, 0.5f, 6, COL_PANEL_DARK);
-    DrawRectangleRoundedLinesEx(track, 0.5f, 6, 1.2f, COL_PANEL_BD);
+    DrawRectangleRec(track, COL_PANEL_DARK);
+    DrawRectangleLinesEx(track, 1.2f, COL_PANEL_BD);
 
     float norm = (*val - min_v) / (max_v - min_v);
     if (norm < 0.0f) norm = 0.0f;
     if (norm > 1.0f) norm = 1.0f;
 
     Rectangle fill = { track.x, track.y, track.width * norm, track.height };
-    DrawRectangleRounded(fill, 0.5f, 6, COL_GOLD);
+    DrawRectangleRec(fill, COL_GOLD);
 
     Vector2 knob = { track.x + track.width * norm, track.y + track.height * 0.5f };
     Rectangle hit = { track.x - 10, track.y - 12, track.width + 20, track.height + 24 };
@@ -237,8 +237,8 @@ void ui_draw_ship(Vector2 center, float scale, float t, bool facing_left) {
 }
 
 void ui_draw_reef_tile(Rectangle cell) {
-    DrawRectangleRounded(cell, 0.16f, 6, COL_REEF);
-    DrawRectangleRoundedLinesEx(cell, 0.16f, 6, 1.5f, COL_REEF_HI);
+    DrawRectangleRec(cell, COL_REEF);
+    DrawRectangleLinesEx(cell, 1.5f, COL_REEF_HI);
     Vector2 c1 = { cell.x + cell.width * 0.36f, cell.y + cell.height * 0.58f };
     Vector2 c2 = { cell.x + cell.width * 0.66f, cell.y + cell.height * 0.54f };
     float r1 = cell.width * 0.22f;
@@ -249,8 +249,8 @@ void ui_draw_reef_tile(Rectangle cell) {
 }
 
 void ui_draw_storm_tile(Rectangle cell, float t) {
-    DrawRectangleRounded(cell, 0.16f, 6, COL_STORM);
-    DrawRectangleRoundedLinesEx(cell, 0.16f, 6, 1.5f, COL_STORM_RING);
+    DrawRectangleRec(cell, COL_STORM);
+    DrawRectangleLinesEx(cell, 1.5f, COL_STORM_RING);
     Vector2 ctr = { cell.x + cell.width * 0.5f, cell.y + cell.height * 0.5f };
     float r = cell.width * 0.30f;
     float ang = t * 90.0f;
@@ -300,8 +300,8 @@ bool ui_draw_grid(const UIFonts *fonts, const SearchState *st, Rectangle bounds,
                 ui_draw_reef_tile(cell);
             } else if (tile == TILE_STORM && !is_path) {
                 ui_draw_storm_tile(cell, t);
-                if (is_open) DrawRectangleRoundedLinesEx(cell, 0.16f, 6, 2.5f, COL_OPEN_BD);
-                else if (is_closed) DrawRectangleRoundedLinesEx(cell, 0.16f, 6, 2.0f, COL_CLOSED_BD);
+                if (is_open) DrawRectangleLinesEx(cell, 2.5f, COL_OPEN_BD);
+                else if (is_closed) DrawRectangleLinesEx(cell, 2.0f, COL_CLOSED_BD);
             } else {
                 Color bg = COL_WATER;
                 Color bd = COL_WATER_LINE;
@@ -319,25 +319,25 @@ bool ui_draw_grid(const UIFonts *fonts, const SearchState *st, Rectangle bounds,
                     bd = COL_CLOSED_BD;
                     thick = 1.6f;
                 }
-                DrawRectangleRounded(cell, 0.16f, 6, bg);
+                DrawRectangleRec(cell, bg);
                 if (!is_open && !is_closed && !is_path && cs >= 36.0f) {
                     float wy = cell.y + cell.height * 0.62f + sinf(t * 2.0f + r + c) * 1.4f;
                     DrawLineEx((Vector2){cell.x + cs * 0.22f, wy}, (Vector2){cell.x + cs * 0.78f, wy},
                                1.2f, ColorAlpha(WHITE, 0.06f));
                 }
-                DrawRectangleRoundedLinesEx(cell, 0.16f, 6, thick, bd);
+                DrawRectangleLinesEx(cell, thick, bd);
             }
 
             if (opts && opts->highlight_best && r == opts->hint_cell.r && c == opts->hint_cell.c) {
                 float pulse = 0.55f + 0.45f * sinf(t * 7.0f);
-                DrawRectangleRoundedLinesEx(
+                DrawRectangleLinesEx(
                     (Rectangle){cell.x - 3, cell.y - 3, cell.width + 6, cell.height + 6},
-                    0.20f, 8, 3.8f, ColorAlpha(COL_GOLD, pulse)
+                    3.8f, ColorAlpha(COL_GOLD, pulse)
                 );
             }
 
             if (st->has_last_popped && r == st->last_popped.r && c == st->last_popped.c && !st->finished) {
-                DrawRectangleRoundedLinesEx(cell, 0.16f, 6, 3.0f, WHITE);
+                DrawRectangleLinesEx(cell, 3.0f, WHITE);
             }
 
             if (tile == TILE_STORM && cs >= 42.0f && !is_start && !is_goal) {

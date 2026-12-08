@@ -135,7 +135,7 @@ void mode_lab_update_draw(LabModeState *m, const UIFonts *fonts,
                            : (m->weight < 0.05f ? "DIJKSTRA (OPTIMAL, BOROS)"
                            : "ADMISSIBLE & OPTIMAL (A*)"));
     Rectangle badge_r = { tel.x + 10, tel.y + 10, tel.width - 20, 36 };
-    DrawRectangleRounded(badge_r, 0.2f, 6, ColorAlpha(badge_c, 0.20f));
+    DrawRectangleRec(badge_r, ColorAlpha(badge_c, 0.20f));
     ui_text_centered_fit(fonts->bold, status_lbl, badge_r, 16.5f, badge_c);
 
     char b1[96], b2[96], b3[96];

@@ -34,7 +34,7 @@ static void draw_header(App *app, int w) {
     ui_text(app->fonts.regular, "Lab Interaktif Algoritma A* (Pathfinding 2D)", 106, 42, 15.5f, COL_MUTED);
 
     const char *tabs[4] = {
-        "1. Manual CPU", "2. Triple Race", "3. Terrain Lab", "4. Bug Clinic"
+        "Manual CPU", "Triple Race", "Terrain Lab", "Bug Clinic"
     };
     Color tab_cols[4] = { COL_GOLD, COL_EMERALD, COL_SKY, (Color){244, 114, 182, 255} };
     float tw = 178.0f;

@@ -104,7 +104,7 @@ void mode_race_update_draw(RaceModeState *m, const UIFonts *fonts,
         ui_draw_card(card, COL_PANEL, accents[i]);
 
         Rectangle hdr = { card.x + 8, card.y + 8, card.width - 16, 38 };
-        DrawRectangleRounded(hdr, 0.2f, 6, ColorAlpha(accents[i], 0.18f));
+        DrawRectangleRec(hdr, ColorAlpha(accents[i], 0.18f));
         ui_text_centered_fit(fonts->bold, titles[i], hdr, 18.0f, accents[i]);
 
         Rectangle gbounds = { card.x + 14, card.y + 54, card.width - 28, card.height - 170 };
