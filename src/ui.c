@@ -15,17 +15,29 @@ static Font try_load_font(const char *path, int size) {
 }
 
 void ui_load_fonts(UIFonts *f) {
-    // Load at crisp 48px / 44px for razor-sharp larger typography
-    f->regular = try_load_font("/usr/share/fonts/noto/NotoSans-Regular.ttf", 48);
-    if (f->regular.texture.id == GetFontDefault().texture.id) {
+    Font def = GetFontDefault();
+    // Prefer bundled local assets/fonts/ (works on both WebAssembly & Desktop), fallback to system paths
+    f->regular = try_load_font("assets/fonts/NotoSans-Regular.ttf", 48);
+    if (f->regular.texture.id == def.texture.id) {
+        f->regular = try_load_font("/usr/share/fonts/noto/NotoSans-Regular.ttf", 48);
+    }
+    if (f->regular.texture.id == def.texture.id) {
         f->regular = try_load_font("/usr/share/fonts/liberation-fonts/LiberationSans-Regular.ttf", 48);
     }
-    f->bold = try_load_font("/usr/share/fonts/noto/NotoSans-Bold.ttf", 48);
-    if (f->bold.texture.id == GetFontDefault().texture.id) {
+
+    f->bold = try_load_font("assets/fonts/NotoSans-Bold.ttf", 48);
+    if (f->bold.texture.id == def.texture.id) {
+        f->bold = try_load_font("/usr/share/fonts/noto/NotoSans-Bold.ttf", 48);
+    }
+    if (f->bold.texture.id == def.texture.id) {
         f->bold = try_load_font("/usr/share/fonts/liberation-fonts/LiberationSans-Bold.ttf", 48);
     }
-    f->mono = try_load_font("/usr/share/fonts/liberation-fonts/LiberationMono-Bold.ttf", 44);
-    f->loaded_custom = (f->regular.texture.id != GetFontDefault().texture.id);
+
+    f->mono = try_load_font("assets/fonts/LiberationMono-Bold.ttf", 44);
+    if (f->mono.texture.id == def.texture.id) {
+        f->mono = try_load_font("/usr/share/fonts/liberation-fonts/LiberationMono-Bold.ttf", 44);
+    }
+    f->loaded_custom = (f->regular.texture.id != def.texture.id);
 }
 
 void ui_unload_fonts(UIFonts *f) {
